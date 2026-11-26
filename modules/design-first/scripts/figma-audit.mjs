@@ -766,6 +766,52 @@ function textClippedByFrame(node, ancestry, frame, found) {
 }
 
 /*
+ * A frame made with figma.createFrame() clips its content, and many library
+ * inputs draw their border with an OUTSIDE stroke — a CENTER one puts half its
+ * weight outside. An input wrapped in a frame of its own size loses its border
+ * on every side the wrapper touches, and the canvas shows the cut only at full
+ * zoom: one project's page-path field reached review that way. The node itself
+ * fits, so only the stroke past the nearest clipping ancestor is measured.
+ * A library component clipping its own layers is the library's business, so a
+ * clip inside the same instance as the node is skipped, as are vectors.
+ */
+const ICON_SHAPES = new Set(['VECTOR', 'BOOLEAN_OPERATION', 'LINE', 'STAR', 'REGULAR_POLYGON']);
+const STROKE_SLACK = 0.25;
+function strokeClippedByFrame(node, ancestry, frame, found) {
+  const align = node.strokeAlign;
+  if (align !== 'OUTSIDE' && align !== 'CENTER') return;
+  if (!(node.strokes ?? []).some((s) => s.visible !== false && s.opacity !== 0)) return;
+  if (ancestry.some((a) => a.visible === false)) return;
+  const at = ancestry.findLastIndex((a) => a.clipsContent && a.absoluteBoundingBox);
+  if (at < 0) return;
+  const clip = ancestry[at];
+  const insideInstance = ancestry.slice(0, at + 1).some((a) => a.type === 'INSTANCE');
+  if (insideInstance) return;
+  /* An open path drawn to the edge — a garland, a divider — bleeds on purpose. */
+  if (ICON_SHAPES.has(node.type)) return;
+  const b = node.absoluteBoundingBox;
+  if (!b) return;
+  const c = clip.absoluteBoundingBox;
+  const factor = align === 'OUTSIDE' ? 1 : 0.5;
+  const weights = node.individualStrokeWeights ?? {};
+  const out = (side) => (weights[side] ?? node.strokeWeight ?? 0) * factor;
+  const sides = [
+    ['top', c.y - b.y, out('top')],
+    ['right', (b.x + b.width) - (c.x + c.width), out('right')],
+    ['bottom', (b.y + b.height) - (c.y + c.height), out('bottom')],
+    ['left', c.x - b.x, out('left')],
+  ].filter(([, body, outset]) => body <= STROKE_SLACK && body + outset > STROKE_SLACK)
+    .map(([side, body, outset]) => `${side} by ${+(body + outset).toFixed(1)} px`);
+  if (!sides.length) return;
+  found.push({
+    rule: 'stroke cut by its frame',
+    frame,
+    node: label(node),
+    detail: `${align} stroke cut by «${clip.name}» — ${sides.join(', ')}; set clipsContent = false on it unless it must clip`,
+  });
+}
+
+/*
  * The neighbours of an audited section are not in the /nodes answer, which
  * holds only the node asked for. The page they share comes from the file read
  * two levels deep — the pages and what sits directly on them, no further.
@@ -848,6 +894,7 @@ function walk(node, ancestry, frame, found) {
   textTooCloseToGround(node, ancestry, frame, found);
   driftedAbsoluteLayers(node, frame, found);
   textClippedByFrame(node, ancestry, frame, found);
+  strokeClippedByFrame(node, ancestry, frame, found);
   staleBaseFill(node, frame, found);
   const nextAncestry = [...ancestry, node];
   for (const child of node.children ?? []) walk(child, nextAncestry, frame, found);

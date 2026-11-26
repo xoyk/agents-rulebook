@@ -412,6 +412,17 @@ the reviewer as "done".
 
 - **Render the changed parts at 1.5–2x** — the row or list you touched — before
   handing over, and again before cutting build tasks from the frames.
+- **A frame you create clips, and input borders are often drawn outside.**
+  `figma.createFrame()` returns a frame with `clipsContent = true`, and many
+  library inputs draw their border with `strokeAlign: OUTSIDE` (a `CENTER`
+  stroke puts half its weight outside). Wrap an input in a frame of its own
+  size and the border is cut on every side the wrapper touches — a cut that
+  shows only at full zoom. So a wrapper you create gets
+  `clipsContent = false` unless it has to clip (a scroll viewport, a cropped
+  screenshot), and after placing an input you render its frame at 2x and look
+  at all four edges of the field. One project's page-path field reached review
+  with its border cut this way; a fixed-width child that outgrows a clipping
+  parent loses its edge the same way.
 - **Cloned frames keep their layer order.** An overlay or a separator copied
   along with a frame must stay under barriers and dialogs; one copied
   separator once ran through the dialog of ten frames. Fix a defect in every
@@ -483,8 +494,8 @@ it was built from when the variable does not resolve.
     node ~/.claude/skills/agents-init/modules/design-first/scripts/figma-audit.mjs <section-id>
     ```
 
-    It catches the painting faults, content outside the section, and a section
-    left in the default fill. It does not check that an issue's status matches
+    It catches the painting faults, content outside the section, text or a
+    stroke cut off by a clipping frame, and a section left in the default fill. It does not check that an issue's status matches
     its section, that the frames of a row share a top line, or that sections on
     the page do not overlap one another — so items 1 and 7, and a glance along
     the page for a section hidden under another, are done by eye.
