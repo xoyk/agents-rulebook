@@ -188,3 +188,35 @@ test('textTokens: false turns the rule off and says so', () => {
   assert.equal(code, 0, out);
   assert.match(out, /note: figma\.textTokens is false/);
 });
+
+/* ---- stroke cut by its frame ---- */
+
+const field = (align) => ({
+  id: id(), type: 'INSTANCE', name: 'Input / Text field', ...box(16, 16, 240, 48),
+  children: [{
+    id: id(), type: 'FRAME', name: 'Field border', ...box(16, 16, 240, 48),
+    strokes: [bound('#d0d0d0')], strokeAlign: align, strokeWeight: 1,
+  }],
+});
+const wrapper = (child, clipsContent) =>
+  frame('Field / page path', 16, 16, 240, 48, [child], { clipsContent });
+
+test('an OUTSIDE border cut by the wrapper around its input blocks', () => {
+  const { code, out } = run(onScreen(wrapper(field('OUTSIDE'), true)));
+  assert.equal(code, 1, out);
+  assert.match(out, /stroke cut by its frame — 1\n\s+Screen \/ tea log: .*Field border.* — OUTSIDE stroke cut by «Field \/ page path» — top by 1 px, right by 1 px, bottom by 1 px, left by 1 px/);
+});
+
+test('the same input passes once the wrapper stops clipping, or the border is INSIDE', () => {
+  for (const root of [onScreen(wrapper(field('OUTSIDE'), false)), onScreen(wrapper(field('INSIDE'), true))]) {
+    const { code, out } = run(root);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /stroke cut by its frame/);
+  }
+});
+
+test('a clip inside the same library instance is the library\'s business', () => {
+  const inner = { ...field('OUTSIDE'), clipsContent: true };
+  const { code, out } = run(onScreen(inner));
+  assert.equal(code, 0, out);
+});
