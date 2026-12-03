@@ -303,10 +303,11 @@ A section left in Figma's default white fill is what the audit reports as
 ## A rejected option stays, and reads as rejected
 
 Options are drawn side by side and most of them lose. A losing row is not
-deleted: it is the answer to "why is it like this?", and it moves to `Legacy`
-with the rest of the section at promotion. Until then it stays in the section,
-and it has to read as decided from across the canvas — without anyone opening
-it. Four things do that, and each covers a gap the others leave:
+deleted while the section is open: it is the answer to "why is it like
+this?". At promotion it is deleted with the section, after the version the
+module's promotion step records, and it never goes to `Legacy`. Until then
+it stays in the section, and it has to read as decided from across the canvas
+— without anyone opening it. Four things do that, and each covers a gap the others leave:
 
 1. **One opacity on the whole row, 0.45** — on the row's container, never on its
    frames one by one. Fading only the frames leaves the caption and the row label
@@ -518,8 +519,9 @@ plan:
 Every frame has exactly one of three outcomes:
 
 - **Replaces.** The screen now looks different every time it ships. The new
-  content goes into the live frame, which keeps its node id, and a copy of the
-  old one goes to `Legacy`, as the module's *Archiving* rule sets out.
+  content goes into the live frame, which keeps its node id, and an image of
+  the old one goes to its history row on `Legacy` as the next `vN`, as the
+  module's *Archiving* rule sets out.
 - **Joins.** A new state of a screen that still ships without it: a banner
   shown only during onboarding, a loading state, an error branch. It becomes a
   step in that screen's flow, or a row of its own whose label names the

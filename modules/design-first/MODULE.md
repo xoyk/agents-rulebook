@@ -107,10 +107,20 @@ while a template exists.
    section is approved, not accepted: green says the next move is the code's,
    and acceptance is the user's word on the running build. Then move the
    section's own components to the design library, as the next section sets
-   out; move the current production frames to `Legacy`, put the new ones in
-   their place, and delete the now-empty `WIP` section. Exploration —
-   rejected options, comparison boards — goes to `Legacy` too: that is where
-   the answer to "why is it like this?" belongs.
+   out. Archive every production frame the feature replaces, as *Archiving*
+   below sets out, and put the new ones in their place. Exploration does
+   **not** go to `Legacy`: rejected options, comparison boards, the `Brief`
+   and notes. The answer to "why is it like this?" is the `Brief`'s
+   **decided** rows, and they go to the ticket. So the `WIP` section is
+   deleted in this order: post the `Brief` on the ticket as text, find a
+   version of the file that already holds the section, put its link in the
+   same comment, then delete the section. Figma adds an autosave checkpoint
+   after about 30 minutes without edits: take the newest entry of
+   `GET /v1/files/<key>/versions` that is later than the section's last edit,
+   or ask a person to save one. An agent cannot save a named version, because
+   `figma.saveVersionHistoryAsync` is not supported through the Figma MCP.
+   That version keeps every rejected row exactly as drawn, and a file's
+   version history cannot be pruned.
 
    **A promotion moves frames, not the section.** A `WIP` section is organised
    by feature and production by screen, so each frame goes to the section of
@@ -217,8 +227,9 @@ So the masters go first, in this order:
 1. Publish the section's new components to the shared design library.
 2. Re-point the section's instances at the published versions.
 3. Move the frames into production, as in step 4 above.
-4. Delete the local masters nothing instantiates any more. Keep only those a
-   `Legacy` or rejected section still needs in order to render.
+4. Delete the local masters nothing instantiates any more. `Legacy` holds
+   images, not instances (*Archiving*), so it keeps no master alive, and
+   rejected rows go with their `WIP` section.
 
 **Copy the masters into the library, never cut them.** Cutting looks like the
 same move and is not: every instance still pointing at a cut master is left
@@ -230,17 +241,45 @@ moved them, and step 4 deletes what is left once nothing depends on it.
 <!-- rule:archiving -->
 ### Archiving
 
-Whenever a production frame is replaced — at promotion, or by a direct edit the
-user asked for:
+`Legacy` holds one thing: the earlier shipped versions of production frames.
+It has one `History — <page> › <section>` section per production section that
+has ever replaced a frame, in production's own order. Each row in it is one
+screen, oldest version on the left, ending in a note that links to the live
+frame. It holds no `WIP` section, brief, rejected option, board or note.
 
-1. Copy the current frame into `Legacy`, placed last in its row.
-2. Rename the copy with a trailing `legacy-v1`, then `-v2`, and so on.
-3. Continue work on **the original**. Remove a trailing `✅` from its name: it
+Whenever a production frame is replaced by a change that has shipped — at
+promotion, or by a direct edit the user asked for:
+
+1. **Name the screen.** It is the live frame's name without its flow
+   position: `A1 · Phone / Settings / Owner` is `Phone / Settings / Owner`.
+   Positions change on every re-layout, so they are not the identity.
+2. **Render the current frame as an image** (`exportAsync`, PNG at 1×) into a
+   frame of the same size, with the image as its only fill. Never copy the
+   layers: a copy of library instances is re-rendered by every library update,
+   so it stops showing what shipped.
+3. **Name it** `<screen> · v<N> · until <release> (<ticket>)`, where `v1` is
+   the oldest on record and the release and ticket are the ones that replaced
+   it.
+4. **Place it last in its row**, before the closing note: phone row first,
+   the tablet row of the same screen under it, columns lined up by change.
+5. Continue work on **the original**. Remove a trailing `✅` from its name: it
    is no longer the approved version.
+
+**One version per shipped state.** Two features that change a frame in the same
+release leave one version, with both tickets: the state between them never
+shipped. A screen that leaves the product ends its row as
+`· removed in <release>`. A state that joins a screen replaces nothing and gets
+no version.
+
+One project measured its `Legacy` on 2026-12-02. Whole sections (an old
+migration, archived `WIP` sections, leftover boards) were 96 % of the page and
+a third of the file, and only 4 % were versions of a replaced frame. Copies
+archived "before" a library change already showed it.
 
 **Archive the copy, never the original.** Archiving the original gives the live
 frame a new node id, which silently moves every design reference in the source
-onto a frame that now sits in `Legacy`.
+onto a frame that now sits in `Legacy`, and every parity test that compares the
+app with it.
 
 **A repair is not a replacement, and gets no copy.** `Legacy` answers "why is it
 like this?", so it earns a copy only when the answer changes — different layout,
