@@ -284,6 +284,14 @@ shipped. A screen that leaves the product ends its row as
 `· removed in <release>`. A state that joins a screen replaces nothing and gets
 no version.
 
+**A change through a library component archives the frames it is about.** Every
+production frame that shows the component changes the same way, so a copy of
+each would say the same thing many times. Archive only the frames whose job is
+to show that component, such as the list screens for a list row, and take the
+images before the library update is accepted in the production file: an
+accept re-renders every frame. One project changed a list row's name size on
+2026-12-03: 85 phone frames changed, and six list frames were archived.
+
 One project measured its `Legacy` on 2026-12-02. Whole sections (an old
 migration, archived `WIP` sections, leftover boards) were 96 % of the page and
 a third of the file, and only 4 % were versions of a replaced frame. Copies

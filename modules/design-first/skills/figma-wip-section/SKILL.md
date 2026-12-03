@@ -536,7 +536,10 @@ to that screen's section, and the row label there says where the flow comes
 from. A target section still laid out by coordinates is converted to
 auto-layout rows first, as *The layout is auto-layout, not coordinates*
 describes; that is part of the promotion, not a reason to build a new section
-beside it. A frame with no line in the mapping is not promoted.
+beside it. A frame with no line in the mapping is not promoted. A `WIP` frame whose
+change lands in a library component maps to that component: its line names the
+variants and how many production frames change, and only the frames whose job
+is to show that component get a **Replaces** line.
 
 On 2026-10-12 one project promoted a guided first run as a new section of its
 own, though its frames were three existing settings screens with a banner on
