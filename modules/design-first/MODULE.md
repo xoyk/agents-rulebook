@@ -103,9 +103,20 @@ while a template exists.
    be their parent; the section then reads as empty and its neighbours look
    free when they are not. After placing frames, assert that the section's
    `absoluteBoundingBox` contains every child's, and grow it if not.
-4. **Promote only after the feature is accepted on a real build.** A green
-   section is approved, not accepted: green says the next move is the code's,
-   and acceptance is the user's word on the running build. Then move the
+4. **Promote when the feature is accepted on the build the next release is
+   cut from, not when the public gets it.** A green section is approved, not
+   accepted: green says the next move is the code's, and acceptance is the
+   user's word on the running build. That build is the integration one
+   (staging): what is merged and accepted there rides the next release, so
+   production then describes the trunk. The trunk is what the next feature
+   copies its frames from and what parity tests compare the code with. One
+   project waited for the store instead, and features sat merged for weeks
+   with their frames still in `WIP`. Overlapping work started from screens
+   that were already gone. Parity tests pointed at `WIP` frames and had to be
+   moved again. The few days between acceptance and the store are what
+   `Legacy` is for: its versions are named after the release that replaced
+   them. A change pulled from its release is taken back out of
+   production from the file version recorded at promotion. Then move the
    section's own components to the design library, as the next section sets
    out. Archive every production frame the feature replaces, as *Archiving*
    below sets out, and put the new ones in their place. Exploration does
@@ -247,8 +258,8 @@ has ever replaced a frame, in production's own order. Each row in it is one
 screen, oldest version on the left, ending in a note that links to the live
 frame. It holds no `WIP` section, brief, rejected option, board or note.
 
-Whenever a production frame is replaced by a change that has shipped — at
-promotion, or by a direct edit the user asked for:
+Whenever a production frame is replaced by a change accepted on the
+integration build — at promotion, or by a direct edit the user asked for:
 
 1. **Name the screen.** It is the live frame's name without its flow
    position: `A1 · Phone / Settings / Owner` is `Phone / Settings / Owner`.
@@ -259,7 +270,9 @@ promotion, or by a direct edit the user asked for:
    so it stops showing what shipped.
 3. **Name it** `<screen> · v<N> · until <release> (<ticket>)`, where `v1` is
    the oldest on record and the release and ticket are the ones that replaced
-   it.
+   it. Promotion happens before that release is out, so `<release>` is the
+   one the merge rides: the earliest unreleased version in the tracker on the
+   day of the merge.
 4. **Place it last in its row**, before the closing note: phone row first,
    the tablet row of the same screen under it, columns lined up by change.
 5. Continue work on **the original**. Remove a trailing `✅` from its name: it

@@ -138,7 +138,7 @@ review. Each milestone moves the issue in the same step, and the same message:
 | The first frame is drawn — a new screen, or a copy of today's | `ticketStatuses.design` |
 | The section turns 🔵: everything is drawn and handed over, not yet approved | `ticketStatuses.review` |
 | The section turns 🟢: approved, and the next move is the code's | `ticketStatuses.development` |
-| Code in review, merged, released | the code's own statuses; the section stays 🟢 |
+| Code in review, merged, released | the code's own statuses; the section stays 🟢 until it is accepted on the integration build, and then it is promoted without waiting for the release |
 
 Both only move forward. A section reopened for a later pass does not pull its
 issue back, just as it does not go back to 🔵.
