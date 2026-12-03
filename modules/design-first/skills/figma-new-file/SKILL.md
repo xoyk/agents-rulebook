@@ -78,7 +78,7 @@ account had eight.
 | `Cover` | One frame, `Cover`, holding the `Thumbnail` instance — see step 5. First, so the file opens on it. |
 | `WIP` | One section per open feature. Empty means everything drawn is in the code. |
 | `Production` | The frames that describe every flow the product has. |
-| `Legacy` | Replaced frames and rejected exploration. |
+| `Legacy` | Earlier shipped versions of production frames, as images, one row per screen. |
 | `Kit` | The section masters and the shared app masters, until a library exists. |
 
 ## 3. Variables before anything is painted
